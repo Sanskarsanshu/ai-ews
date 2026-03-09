@@ -1,0 +1,36 @@
+{
+    "name": "ad-ldap-connector",
+    "config": {
+        "connector.class": "io.debezium.connector.sqlserver.SqlServerConnector",
+        "database.hostname": "ad-dc01.internal",
+        "database.port": "1433",
+        "database.user": "ews_ad_monitor",
+        "database.password": "${file:/opt/kafka/config/secrets.properties:ad.password}",
+        "database.dbname": "SecurityEvents",
+        "database.server.name": "activedirectory",
+        "table.include.list": "dbo.SecurityAuditLog",
+        "topic.prefix": "activedirectory",
+        "heartbeat.interval.ms": "15000",
+        "snapshot.mode": "schema_only",
+        "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+        "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+        "key.converter.schemas.enable": false,
+        "value.converter.schemas.enable": false,
+        "transforms": "route,filter",
+        "transforms.route.type": "org.apache.kafka.connect.transforms.RegexRouter",
+        "transforms.route.regex": "activedirectory\\.dbo\\.(.*)",
+        "transforms.route.replacement": "ews.raw.active_directory",
+        "transforms.filter.type": "io.debezium.transforms.Filter",
+        "transforms.filter.language": "jsr223.groovy",
+        "transforms.filter.condition": "value.EventID in [4624, 4625, 4648, 4672, 4720, 4732, 4740]",
+        "_comment_event_ids": {
+            "4624": "Successful logon",
+            "4625": "Failed logon",
+            "4648": "Logon using explicit credentials",
+            "4672": "Special privileges assigned",
+            "4720": "User account created",
+            "4732": "Member added to security group",
+            "4740": "User account locked out"
+        }
+    }
+}

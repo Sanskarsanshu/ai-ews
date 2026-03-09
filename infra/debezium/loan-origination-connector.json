@@ -1,0 +1,27 @@
+{
+    "name": "loan-origination-connector",
+    "config": {
+        "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+        "database.hostname": "loan-db.internal",
+        "database.port": "5432",
+        "database.user": "ews_loan_monitor",
+        "database.password": "${file:/opt/kafka/config/secrets.properties:loan.password}",
+        "database.dbname": "loan_origination",
+        "database.server.name": "loanorigination",
+        "table.include.list": "public.loan_applications,public.approvals,public.collateral,public.disbursements",
+        "plugin.name": "pgoutput",
+        "topic.prefix": "loanorigination",
+        "heartbeat.interval.ms": "30000",
+        "snapshot.mode": "initial",
+        "slot.name": "ews_loan_slot",
+        "publication.name": "ews_loan_pub",
+        "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+        "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+        "key.converter.schemas.enable": false,
+        "value.converter.schemas.enable": false,
+        "transforms": "route",
+        "transforms.route.type": "org.apache.kafka.connect.transforms.RegexRouter",
+        "transforms.route.regex": "loanorigination\\.public\\.(.*)",
+        "transforms.route.replacement": "ews.raw.loan_origination"
+    }
+}

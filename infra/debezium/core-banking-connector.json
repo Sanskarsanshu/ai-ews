@@ -1,0 +1,30 @@
+{
+    "name": "core-banking-cdc-connector",
+    "config": {
+        "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+        "database.hostname": "corebank-db.internal",
+        "database.port": "5432",
+        "database.user": "ews_monitor",
+        "database.password": "${file:/opt/kafka/config/secrets.properties:db.password}",
+        "database.dbname": "corebank_prod",
+        "database.server.name": "corebank",
+        "table.include.list": "public.accounts,public.transactions,public.users,public.fund_transfers,public.balance_queries",
+        "plugin.name": "pgoutput",
+        "topic.prefix": "corebank",
+        "heartbeat.interval.ms": "30000",
+        "snapshot.mode": "initial",
+        "slot.name": "ews_corebank_slot",
+        "publication.name": "ews_corebank_pub",
+        "decimal.handling.mode": "double",
+        "time.precision.mode": "connect",
+        "tombstones.on.delete": false,
+        "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+        "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+        "key.converter.schemas.enable": false,
+        "value.converter.schemas.enable": false,
+        "transforms": "route",
+        "transforms.route.type": "org.apache.kafka.connect.transforms.RegexRouter",
+        "transforms.route.regex": "corebank\\.public\\.(.*)",
+        "transforms.route.replacement": "ews.raw.core_banking"
+    }
+}
